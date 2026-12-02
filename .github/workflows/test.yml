@@ -1,17 +1,19 @@
 
-
 name: Terraform AWS Deployment
 
 on:
-  # push:
-  #   branches:
-  #     - main
   workflow_dispatch:
 
 jobs:
   terraform:
     name: Deploy AWS Infrastructure
     runs-on: ubuntu-latest
+
+    # AWS credentials
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: us-east-1
 
     steps:
       # 1. Download GitHub repository
@@ -22,23 +24,22 @@ jobs:
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
 
-      # 3. Authenticate with AWS using OIDC
-
+      # 3. Verify AWS credentials
+      - name: Verify AWS Identity
+        run: aws sts get-caller-identity
 
       # 4. Initialize Terraform
       - name: Terraform Init
         run: terraform init
 
- 
-
-      # 6. Validate Terraform configuration
+      # 5. Validate Terraform configuration
       - name: Terraform Validate
         run: terraform validate
 
-      # 7. Generate execution plan
+      # 6. Generate execution plan
       - name: Terraform Plan
         run: terraform plan -out=tfplan
 
-      # 8. Apply changes to AWS
+      # 7. Apply changes to AWS
       - name: Terraform Apply
         run: terraform apply -auto-approve tfplan
