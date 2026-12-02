@@ -1,1 +1,44 @@
 
+
+name: Terraform AWS Deployment
+
+on:
+  # push:
+  #   branches:
+  #     - main
+  workflow_dispatch:
+
+jobs:
+  terraform:
+    name: Deploy AWS Infrastructure
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Download GitHub repository
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # 2. Configure Terraform
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      # 3. Authenticate with AWS using OIDC
+
+
+      # 4. Initialize Terraform
+      - name: Terraform Init
+        run: terraform init
+
+ 
+
+      # 6. Validate Terraform configuration
+      - name: Terraform Validate
+        run: terraform validate
+
+      # 7. Generate execution plan
+      - name: Terraform Plan
+        run: terraform plan -out=tfplan
+
+      # 8. Apply changes to AWS
+      - name: Terraform Apply
+        run: terraform apply -auto-approve tfplan
